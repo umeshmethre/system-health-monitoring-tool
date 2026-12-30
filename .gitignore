@@ -1,3 +1,9 @@
+# Application logs
+logs/
+
+# Temporary testing scripts
+test_logger.py
+test_exception.py
 
 # Python cache
 __pycache__/

@@ -3,76 +3,110 @@ import sqlite3
 from pathlib import Path
 from datetime import datetime
 
+from app.logger import logger
+
 
 # Database location
 BASE_DIR = Path(__file__).resolve().parent.parent
-
 DB_PATH = BASE_DIR / "system_health.db"
 
 
 # Create database table
 def create_table():
 
-    connection = sqlite3.connect(DB_PATH)
+    connection = None
 
-    cursor = connection.cursor()
+    try:
+        connection = sqlite3.connect(DB_PATH)
 
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS system_logs (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            timestamp TEXT,
-            cpu_usage REAL,
-            ram_usage REAL,
-            disk_usage REAL
-        )
-    """)
+        cursor = connection.cursor()
 
-    connection.commit()
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS system_logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                timestamp TEXT,
+                cpu_usage REAL,
+                ram_usage REAL,
+                disk_usage REAL
+            )
+        """)
 
-    connection.close()
+        connection.commit()
+
+        logger.info("Database table created or verified")
+
+    except sqlite3.Error:
+        logger.exception("Failed to create database table")
+        raise
+
+    finally:
+        if connection:
+            connection.close()
 
 
 # Save system readings
 def save_reading(cpu, ram, disk):
 
-    connection = sqlite3.connect(DB_PATH)
+    connection = None
 
-    cursor = connection.cursor()
+    try:
+        connection = sqlite3.connect(DB_PATH)
 
-    cursor.execute("""
-        INSERT INTO system_logs
-        (timestamp, cpu_usage, ram_usage, disk_usage)
-        VALUES (?, ?, ?, ?)
-    """, (
-        datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        cpu,
-        ram,
-        disk
-    ))
+        cursor = connection.cursor()
 
-    connection.commit()
+        cursor.execute("""
+            INSERT INTO system_logs
+            (timestamp, cpu_usage, ram_usage, disk_usage)
+            VALUES (?, ?, ?, ?)
+        """, (
+            datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            cpu,
+            ram,
+            disk
+        ))
 
-    connection.close()
+        connection.commit()
+
+        logger.info("System reading inserted into database")
+
+    except sqlite3.Error:
+        logger.exception("Failed to save system reading")
+        raise
+
+    finally:
+        if connection:
+            connection.close()
 
 
 # Retrieve historical readings
 def get_history(limit=10):
 
-    connection = sqlite3.connect(DB_PATH)
+    connection = None
 
-    cursor = connection.cursor()
+    try:
+        connection = sqlite3.connect(DB_PATH)
 
-    cursor.execute("""
-        SELECT * FROM system_logs
-        ORDER BY id DESC
-        LIMIT ?
-    """, (limit,))
+        cursor = connection.cursor()
 
-    records = cursor.fetchall()
+        cursor.execute("""
+            SELECT * FROM system_logs
+            ORDER BY id DESC
+            LIMIT ?
+        """, (limit,))
 
-    connection.close()
+        records = cursor.fetchall()
 
-    return records
+        logger.info("Historical system readings retrieved")
+
+        return records
+
+    except sqlite3.Error:
+        logger.exception("Failed to retrieve historical readings")
+        raise
+
+    finally:
+        if connection:
+            connection.close()
 
 
 if __name__ == "__main__":
