@@ -1,4 +1,5 @@
 
+import os
 import psutil
 import platform
 
@@ -10,7 +11,7 @@ def get_system_info():
         "operating_system": platform.system(),
         "cpu_usage": psutil.cpu_percent(interval=1),
         "ram_usage": psutil.virtual_memory().percent,
-        "disk_usage": psutil.disk_usage("C:\\").percent
+        "disk_usage": psutil.disk_usage(os.path.abspath(os.sep)).percent
     }
 
 
