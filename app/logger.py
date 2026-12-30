@@ -1,6 +1,7 @@
-
 import logging
 from pathlib import Path
+
+from app.config import LOG_LEVEL
 
 # Find the main project directory
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -14,7 +15,7 @@ LOG_FILE = LOG_DIR / "app.log"
 
 # Configure logging
 logging.basicConfig(
-    level=logging.INFO,
+    level=getattr(logging, LOG_LEVEL, logging.INFO),
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
         logging.FileHandler(LOG_FILE, encoding="utf-8"),

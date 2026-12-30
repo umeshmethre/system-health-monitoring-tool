@@ -1,14 +1,12 @@
 
 import sqlite3
-from pathlib import Path
 from datetime import datetime
 
 from app.logger import logger
 
 
-# Database location
-BASE_DIR = Path(__file__).resolve().parent.parent
-DB_PATH = BASE_DIR / "system_health.db"
+# Database configuration from .env
+from app.config import DB_PATH
 
 
 # Create database table
