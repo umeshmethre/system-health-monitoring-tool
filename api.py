@@ -1,6 +1,7 @@
 
 from fastapi import FastAPI
 from app.database import get_history
+from app.diagnostics import run_diagnostics
 
 # Create FastAPI application
 app = FastAPI(
@@ -49,3 +50,9 @@ def history(limit: int = 10):
             for row in records
         ]
     }
+
+# Application diagnostics endpoint
+@app.get("/diagnostics")
+def diagnostics():
+
+    return run_diagnostics()

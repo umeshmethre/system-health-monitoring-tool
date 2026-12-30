@@ -1,3 +1,4 @@
+
 psutil
 pandas
 streamlit
@@ -6,3 +7,4 @@ fastapi
 uvicorn
 pytest
 python-dotenv
+httpx
