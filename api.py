@@ -1,12 +1,30 @@
+import asyncio
+from app.main import run_monitor
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from app.database import create_table, get_history
 from app.diagnostics import run_diagnostics
 
+async def monitor_loop():
+    while True:
+        await asyncio.to_thread(run_monitor)
+        await asyncio.sleep(60)
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     create_table()
-    yield
+
+    monitoring_task = asyncio.create_task(monitor_loop())
+
+    try:
+        yield
+    finally:
+        monitoring_task.cancel()
+
+        try:
+            await monitoring_task
+        except asyncio.CancelledError:
+            pass
 
 # Create FastAPI application
 app = FastAPI(
@@ -15,7 +33,6 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan
 )
-
 
 # Home endpoint
 @app.get("/")
