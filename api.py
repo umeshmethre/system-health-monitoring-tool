@@ -1,13 +1,19 @@
-
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
-from app.database import get_history
+from app.database import create_table, get_history
 from app.diagnostics import run_diagnostics
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    create_table()
+    yield
 
 # Create FastAPI application
 app = FastAPI(
     title="System Health Monitoring API",
     description="API for monitoring CPU, RAM and Disk usage",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan
 )
 
 
